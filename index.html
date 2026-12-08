@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sound Made Visible — an interactive science experience that turns sound into beautiful, responsive 3D forms." />
+    <meta name="theme-color" content="#070A12" />
+    <title>Sound Made Visible</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="aurora" aria-hidden="true">
+        <div class="aurora-layer aurora-a"></div>
+        <div class="aurora-layer aurora-b"></div>
+        <div class="aurora-layer aurora-c"></div>
+        <div class="stars"></div>
+      </div>
+
+      <canvas id="scene-canvas" aria-label="Sound visualization canvas" role="img"></canvas>
+
+      <div id="webgl-fallback" class="fallback hidden" role="alert">
+        <div class="fallback-card">
+          <p class="eyebrow">2D fallback</p>
+          <h2>WebGL isn't available here</h2>
+          <p>You can still explore sound with the waveform and spectrum views below. For the full 3D experience, try a browser with WebGL enabled.</p>
+          <canvas id="fallback-canvas" width="960" height="320" aria-label="2D waveform and spectrum fallback"></canvas>
+        </div>
+      </div>
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Sound Made Visible</span>
+        </div>
+        <div class="topbar-right">
+          <div id="mic-indicator" class="mic-indicator" aria-live="polite">
+            <span class="mic-dot" aria-hidden="true"></span>
+            <span id="mic-indicator-text">Microphone off</span>
+          </div>
+          <button id="btn-stop-mic" class="btn btn-ghost btn-small hidden" type="button" aria-label="Stop microphone and release access">Stop microphone</button>
+        </div>
+      </header>
+
+      <main class="overlay">
+        <section class="hero" id="hero-panel">
+          <p class="eyebrow">An interactive science experience</p>
+          <h1 class="headline">See what sound can do.</h1>
+          <p class="subhead">Sound is invisible motion. Explore how it moves, what it's made of, and the patterns it can create.</p>
+          <div class="entry-points" aria-label="Choose how to start">
+            <button id="btn-play-sound" class="btn btn-primary" type="button">
+              <span class="btn-icon" aria-hidden="true">▶</span>
+              <span class="btn-label">
+                <strong>Play a Sound</strong>
+                <small>Start with a curated example</small>
+              </span>
+            </button>
+            <button id="btn-use-mic" class="btn btn-secondary" type="button">
+              <span class="btn-icon" aria-hidden="true">◎</span>
+              <span class="btn-label">
+                <strong>Use My Microphone</strong>
+                <small>Visualize your voice or room</small>
+              </span>
+            </button>
+            <button id="btn-upload" class="btn btn-secondary" type="button">
+              <span class="btn-icon" aria-hidden="true">↑</span>
+              <span class="btn-label">
+                <strong>Upload Audio</strong>
+                <small>Explore a local file</small>
+              </span>
+            </button>
+            <input id="file-input" type="file" accept="audio/*" class="sr-only" aria-label="Upload an audio file" />
+          </div>
+          <p id="preview-note" class="preview-note" aria-live="polite">
+            <span class="preview-pill">Silent preview</span>
+            <span id="preview-note-text">You're watching a silent preview. Choose an option above to hear and shape the sound.</span>
+          </p>
+        </section>
+
+        <section class="mode-panel" aria-label="Exploration modes">
+          <div class="mode-tabs" role="tablist" aria-label="Ways to explore">
+            <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-sculpture" id="tabbtn-sculpture" data-mode="sculpture">
+              <span class="tab-num">1</span>
+              <span class="tab-text"><strong>Sound Sculpture</strong><small>Artistic audio visualization</small></span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-wave" id="tabbtn-wave" data-mode="wave" tabindex="-1">
+              <span class="tab-num">2</span>
+              <span class="tab-text"><strong>Wave Explorer</strong><small>Understand the signal</small></span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-resonance" id="tabbtn-resonance" data-mode="resonance" tabindex="-1">
+              <span class="tab-num">3</span>
+              <span class="tab-text"><strong>Resonance Patterns</strong><small>Explore vibration</small></span>
+            </button>
+          </div>
+
+          <div class="mode-body">
+            <div class="tab-panel" role="tabpanel" id="tab-sculpture" aria-labelledby="tabbtn-sculpture">
+              <p class="mode-desc"><span class="mode-tag">Artistic interpretation of sound</span> A sculptural field of particles and flowing ribbons responds to the sound you choose. Low tones drive broad movement, mids shape the structure, and highs add fine shimmer.</p>
+              <div class="prompt-row" aria-label="Try this">
+                <span class="prompt-label">Try this:</span>
+                <button class="chip" type="button" data-prompt="hum">Try humming a steady note</button>
+                <button class="chip" type="button" data-prompt="clap">Clap once</button>
+                <button class="chip" type="button" data-prompt="compare">Compare a low tone with a high tone</button>
+              </div>
+            </div>
+
+            <div class="tab-panel hidden" role="tabpanel" id="tab-wave" aria-labelledby="tabbtn-wave">
+              <p class="mode-desc"><span class="mode-tag">Signal view</span> <strong>The waveform</strong> shows how the signal changes over time. <strong>The spectrum</strong> shows its frequency content. Visual amplitude represents the input signal level, not calibrated physical loudness.</p>
+              <div class="wave-controls">
+                <div class="control-group">
+                  <p class="control-group-title">Tone generator</p>
+                  <div class="control-row">
+                    <label class="field">
+                      <span>Frequency <output id="tone-freq-value">220</output> Hz</span>
+                      <input id="tone-freq" type="range" min="80" max="1000" value="220" step="1" />
+                    </label>
+                    <label class="field">
+                      <span>Volume <output id="tone-vol-value">20</output>%</span>
+                      <input id="tone-vol" type="range" min="0" max="60" value="20" step="1" />
+                    </label>
+                  </div>
+                  <div class="control-row buttons-row">
+                    <button id="btn-tone-pure" class="btn btn-small btn-secondary" type="button">Play pure tone</button>
+                    <button id="btn-tone-rich" class="btn btn-small btn-secondary" type="button">Play richer tone</button>
+                    <button id="btn-tone-stop" class="btn btn-small btn-ghost" type="button">Stop tone</button>
+                    <label class="toggle inline-toggle"><input id="toggle-spatial" type="checkbox" /> <span>Spatial view</span></label>
+                  </div>
+                  <p class="hint">A pure tone is a single sine wave. A richer tone adds harmonics — you can see the extra peaks in the spectrum.</p>
+                </div>
+              </div>
+              <div class="prompt-row" aria-label="Try this">
+                <span class="prompt-label">Try this:</span>
+                <button class="chip" type="button" data-prompt="lowhigh">Compare a low tone with a high tone</button>
+                <button class="chip" type="button" data-prompt="pure-rich">Switch pure to richer tone</button>
+              </div>
+            </div>
+
+            <div class="tab-panel hidden" role="tabpanel" id="tab-resonance" aria-labelledby="tabbtn-resonance">
+              <p class="mode-desc"><span class="mode-tag">Educational simulation</span> A virtual square plate vibrates at a chosen pattern. Sand-like grains gather near regions of minimal vibration (nodes). This is an idealized model, not a full physical simulation.</p>
+              <div class="resonance-controls">
+                <div class="control-row">
+                  <label class="field field-wide">
+                    <span>Excitation pattern (mode m,n) — <output id="mode-label">2, 3</output></span>
+                    <input id="mode-slider" type="range" min="0" max="5" value="1" step="1" />
+                  </label>
+                </div>
+                <div class="control-row buttons-row">
+                  <button class="btn btn-small btn-secondary mode-preset" type="button" data-m="1" data-n="2">1,2</button>
+                  <button class="btn btn-small btn-secondary mode-preset" type="button" data-m="2" data-n="3">2,3</button>
+                  <button class="btn btn-small btn-secondary mode-preset" type="button" data-m="2" data-n="2">2,2</button>
+                  <button class="btn btn-small btn-secondary mode-preset" type="button" data-m="3" data-n="3">3,3</button>
+                  <button class="btn btn-small btn-secondary mode-preset" type="button" data-m="3" data-n="4">3,4</button>
+                  <button class="btn btn-small btn-secondary mode-preset" type="button" data-m="4" data-n="5">4,5</button>
+                </div>
+                <p class="hint">Model: simply supported square thin plate. Mode shape <em>W(m,n) = sin(mπx/L)·sin(nπy/L)</em>. Simplifications: idealized boundary, normalized units, simplified grain motion, no air coupling.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="bottombar">
+        <div class="transport">
+          <button id="btn-play-pause" class="btn btn-transport" type="button" aria-label="Pause or resume" aria-pressed="false">
+            <span id="play-pause-icon" aria-hidden="true">❚❚</span>
+            <span id="play-pause-label">Pause</span>
+          </button>
+          <button id="btn-reset" class="btn btn-transport" type="button" aria-label="Reset view">
+            <span aria-hidden="true">↺</span> <span>Reset</span>
+          </button>
+          <div class="now-playing" aria-live="polite">
+            <span class="now-label">Source</span>
+            <span id="source-status" class="now-value">Silent preview</span>
+          </div>
+        </div>
+
+        <div class="advanced-wrap">
+          <button id="btn-advanced" class="btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="advanced-panel">
+            <span aria-hidden="true">⚙</span> Controls
+          </button>
+          <div id="advanced-panel" class="advanced-panel hidden">
+            <label class="field">
+              <span>Sensitivity <output id="sens-value">100</output>%</span>
+              <input id="sensitivity" type="range" min="25" max="200" value="100" step="1" />
+            </label>
+            <label class="field">
+              <span>Motion intensity</span>
+              <select id="motion-intensity">
+                <option value="standard" selected>Standard</option>
+                <option value="low">Low</option>
+                <option value="off">Off (reduced motion)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Quality</span>
+              <select id="quality">
+                <option value="auto" selected>Auto</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Built-in example</span>
+              <select id="builtin-select">
+                <option value="aurora-chords">Aurora Chords (music)</option>
+                <option value="steady-hum">Steady Hum (voice-like)</option>
+                <option value="soft-rhythm">Soft Rhythm (percussive)</option>
+              </select>
+            </label>
+            <button id="btn-fullscreen" class="btn btn-small btn-secondary" type="button">Full screen</button>
+          </div>
+        </div>
+      </footer>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+      <noscript>
+        <div class="noscript">This experience needs JavaScript enabled. The audio is processed locally in your browser.</div>
+      </noscript>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

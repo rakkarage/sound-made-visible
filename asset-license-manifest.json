@@ -1,0 +1,56 @@
+{
+  "project": "Sound Made Visible",
+  "generated": "2026-12-07",
+  "notes": "All built-in audio is generated programmatically at runtime by the application (original synthesis). No third-party audio files are bundled. Microphone input and uploaded files are processed locally and are never transmitted.",
+  "assets": [
+    {
+      "id": "aurora-chords",
+      "type": "audio (procedurally generated at runtime)",
+      "name": "Aurora Chords",
+      "source": "Original procedural synthesis by this project (Web Audio API OfflineAudioContext)",
+      "license": "CC0 1.0 Universal (Public Domain Dedication) — original work",
+      "url": "N/A (generated locally by src/audio.ts)",
+      "notes": "Gentle layered synth pad with evolving harmonies; rendered to an AudioBuffer at runtime."
+    },
+    {
+      "id": "steady-hum",
+      "type": "audio (procedurally generated at runtime)",
+      "name": "Steady Hum",
+      "source": "Original procedural synthesis by this project (Web Audio API OfflineAudioContext)",
+      "license": "CC0 1.0 Universal (Public Domain Dedication) — original work",
+      "url": "N/A (generated locally by src/audio.ts)",
+      "notes": "Steady humming tone with harmonics and soft noise; rendered to an AudioBuffer at runtime."
+    },
+    {
+      "id": "soft-rhythm",
+      "type": "audio (procedurally generated at runtime)",
+      "name": "Soft Rhythm",
+      "source": "Original procedural synthesis by this project (Web Audio API OfflineAudioContext)",
+      "license": "CC0 1.0 Universal (Public Domain Dedication) — original work",
+      "url": "N/A (generated locally by src/audio.ts)",
+      "notes": "Gentle percussive clicks and melodic pings; rendered to an AudioBuffer at runtime."
+    }
+  ],
+  "fonts": [
+    {
+      "name": "System font stack (Cormorant Garamond / Georgia / DM Sans / system-ui fallbacks)",
+      "source": "Local system fonts / CSS fallbacks",
+      "license": "System-provided; no bundled font files",
+      "url": "N/A"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "Three.js",
+      "version": "^0.180.0",
+      "license": "MIT",
+      "url": "https://github.com/mrdoob/three.js"
+    },
+    {
+      "name": "Vite",
+      "version": "^7.1.3",
+      "license": "MIT",
+      "url": "https://github.com/vitejs/vite"
+    }
+  ]
+}
